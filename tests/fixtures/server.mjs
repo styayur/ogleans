@@ -92,9 +92,13 @@ const server = createServer(async (req, res) => {
     (_, i) =>
       `<p>Paragraph ${i}: Translation infrastructure keeps <a href="#">links <span>intact</span></a> and provides dependable tools.</p>`,
   ).join('');
+  const title = route
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
   res.setHeader('Content-Type', 'text/html');
   res.end(
-    `<!doctype html><html lang="en"><head><title>${route} fixture</title></head><body><nav>Navigation excluded</nav><main id="mw-content-text"><article class="markdown-body"><h1>Ogleans test article</h1>${article}<table><tr><td>Semantic table cell</td></tr></table><pre>const code = true;</pre><p hidden>Hidden text</p><p contenteditable>Editable text</p></article></main><button id="add">Add paragraph</button><button id="edit">Edit paragraph</button><script>window.clicks=0;document.querySelector('a').addEventListener('click',()=>window.clicks++);document.getElementById('add').onclick=()=>document.querySelector('article').insertAdjacentHTML('beforeend','<p>Dynamically inserted content.</p>');document.getElementById('edit').onclick=()=>document.querySelector('p').firstChild.textContent='SPA updated paragraph. ';</script></body></html>`,
+    `<!doctype html><html lang="en"><head><title>${title} fixture</title></head><body><nav>Navigation excluded</nav><main id="mw-content-text"><article class="markdown-body"><h1>Ogleans test article</h1>${article}<table><tr><td>Semantic table cell</td></tr></table><pre>const code = true;</pre><p hidden>Hidden text</p><p contenteditable>Editable text</p></article></main><button id="add">Add paragraph</button><button id="edit">Edit paragraph</button><script>window.clicks=0;document.querySelector('a').addEventListener('click',()=>window.clicks++);document.getElementById('add').onclick=()=>document.querySelector('article').insertAdjacentHTML('beforeend','<p>Dynamically inserted content.</p>');document.getElementById('edit').onclick=()=>document.querySelector('p').firstChild.textContent='SPA updated paragraph. ';</script></body></html>`,
   );
 });
 server.listen(4173, '127.0.0.1');
