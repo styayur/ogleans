@@ -79,7 +79,7 @@ await writeFile(
   JSON.stringify(
     {
       name: '@ogleans/sdk',
-      version: '0.2.0-alpha.1',
+      version: '0.2.0-alpha.2',
       type: 'module',
       exports: {
         '.': { types: './types/sdk/src/index.d.ts', import: './index.js' },

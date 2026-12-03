@@ -2,10 +2,10 @@
 
 ## Release identity
 
-- Version: `v0.2.0-alpha.1`
-- MV3 manifest version: `0.2.0`
-- Manifest `version_name`: `0.2.0-alpha.1`
-- Package versions: `0.2.0-alpha.1`
+- Version: `v0.2.0-alpha.2`
+- MV3 manifest version: `0.2.0.2`
+- Manifest `version_name`: `0.2.0-alpha.2`
+- Package versions: `0.2.0-alpha.2`
 - Target browser: Chromium 120+
 - Firefox: not validated, not claimed
 
@@ -25,7 +25,7 @@ pnpm audit --prod --audit-level high
 pnpm package
 ```
 
-At the time of this report:
+The original alpha.1 baseline recorded:
 
 - Unit/DOM/lifecycle tests: **45 passed** across 8 files.
 - Chromium extension E2E tests: **19 passed** across 2 spec files.

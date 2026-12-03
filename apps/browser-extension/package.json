@@ -2,6 +2,6 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "name": "@ogleans/browser-extension",
-  "version": "0.2.0-alpha.1",
+  "version": "0.2.0-alpha.2",
   "private": true
 }

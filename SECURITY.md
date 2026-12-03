@@ -1,6 +1,6 @@
 # Security
 
-Report vulnerabilities privately using the repository's GitHub private vulnerability reporting when enabled. If unavailable, open an issue requesting a private contact without publishing exploit details, keys or private browsing content. The supported line for this alpha is `0.2.0-alpha.1` in Chromium.
+Report vulnerabilities privately using the repository's GitHub private vulnerability reporting when enabled. If unavailable, open an issue requesting a private contact without publishing exploit details, keys or private browsing content. The supported line for this alpha is `0.2.0-alpha.2` in Chromium.
 
 ## Trust boundaries
 
