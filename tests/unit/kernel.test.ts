@@ -17,6 +17,7 @@ import { matches, resolveRules } from '../../packages/rules/src/index';
 import {
   segmentText,
   detectLanguage,
+  isTranslatable,
 } from '../../packages/segmenter/src/index';
 import { actionUrl, ActionRegistry } from '../../packages/action-api/src/index';
 describe('semantic segmentation', () => {
@@ -34,15 +35,51 @@ describe('semantic segmentation', () => {
     expect(detectLanguage('English or français')).toBe('und');
     expect(detectLanguage('こんにちは')).toBe('ja');
   });
+  it.each([
+    ['  https://example.org/path  ', false],
+    ['www.example.org', false],
+    ['reader+tag@example.org', false],
+    ['reader@domain..', false],
+    ['https://', true],
+    ['www.', true],
+    ['reader@domain.', true],
+    ['reader@.org', true],
+    ['Read https://example.org', true],
+    ['www.example.org has prose', true],
+    ['reader@example.org\nhas prose', true],
+    ['中文内容', true],
+    ['1234', false],
+    ['x', false],
+  ])(
+    'classifies %j without changing URL and email handling',
+    (text, expected) => {
+      expect(isTranslatable(text)).toBe(expected);
+    },
+  );
+  it('handles long URL and email near-misses within a bounded time', () => {
+    const repeated = '-.'.repeat(40_000);
+    const started = performance.now();
+    expect(isTranslatable(`www.${repeated}end`)).toBe(false);
+    expect(isTranslatable(`www.${repeated} prose`)).toBe(true);
+    expect(isTranslatable(`reader@${repeated} prose`)).toBe(true);
+    expect(isTranslatable(`reader@${'-'.repeat(80_000)}`)).toBe(true);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
 });
 describe('rules and configuration', () => {
   it('escapes match patterns and applies user precedence', () => {
-    expect(matches('https://*.example.org/*', 'https://a.example.org/x')).toBe(
-      true,
-    );
+    const pattern = 'https://*.example.org/*';
+    expect(matches(pattern, 'https://a.example.org/x')).toBe(true);
     expect(matches('https://example.org/*', 'https://exampleXorg/x')).toBe(
       false,
     );
+    for (const url of [
+      'https://aXexample.org/x',
+      'https://a.exampleXorg/x',
+      'https://a.example.org.attacker.test/x',
+    ]) {
+      expect(matches(pattern, url)).toBe(false);
+    }
     expect(
       resolveRules('https://example.org', [
         { match: ['*'], exclude: ['.private'] },

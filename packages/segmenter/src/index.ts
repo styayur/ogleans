@@ -8,11 +8,10 @@ export function detectLanguage(text: string): string {
   return 'und';
 }
 export function isTranslatable(text: string): boolean {
-  return (
-    text.trim().length >= 2 &&
-    /\p{L}/u.test(text) &&
-    !/^(?:https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.)\S+$/u.test(text.trim())
-  );
+  const trimmed = text.trim();
+  if (trimmed.length < 2 || !/\p{L}/u.test(trimmed)) return false;
+  if (/\s/u.test(trimmed)) return true;
+  return !/^(?:https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.)(?=.)/u.test(trimmed);
 }
 export function segmentText(text: string, maxLength = 1200): string[] {
   if (maxLength < 16) throw new Error('Segment limit must be at least 16');
