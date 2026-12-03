@@ -18,7 +18,7 @@ import {
 } from '../../gesture/src/index';
 
 export const CONFIG_SCHEMA_VERSION = 2 as const;
-export const RELEASE_VERSION = '0.2.0-alpha.1' as const;
+export const RELEASE_VERSION = '0.2.0-alpha.2' as const;
 export interface ProviderConfig {
   id: string;
   kind: 'google' | 'openai' | 'ollama';

@@ -4,7 +4,7 @@
 
 **Ogleans is a lightweight, gesture-driven browser reading layer with optional composable translation and independent local collections.**
 
-Project stage: `v0.2.0-alpha.1`, Chromium MV3 validation only. Firefox packaging is not validated and is not claimed as supported.
+Project stage: `v0.2.0-alpha.2`, Chromium MV3 validation only. Firefox packaging is not validated and is not claimed as supported.
 
 ![Ogleans settings showing translation modes, provider policies, gestures and collections](docs/assets/extension-settings-v0.2.0-alpha.1.png)
 
@@ -169,7 +169,7 @@ Read [SECURITY.md](SECURITY.md) and [license boundaries](docs/licensing.md).
 
 ## Install
 
-1. Download `ogleans-chromium-v0.2.0-alpha.1.zip` from [Releases](https://github.com/styayur/ogleans/releases).
+1. Download `ogleans-chromium-v0.2.0-alpha.2.zip` from [Releases](https://github.com/styayur/ogleans/releases).
 2. Extract it and open `chrome://extensions`.
 3. Enable Developer mode and choose **Load unpacked**.
 4. Select the extracted folder containing `manifest.json`.

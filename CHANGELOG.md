@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-alpha.2 — 2026-12-03
+
+- Ship the segmenter ReDoS fix in the Chromium extension and reusable SDK.
+- Escape reflected text in the development fixture server and retain browser regression coverage.
+- Include the dependency security updates and their regression checks merged since alpha.1.
+- Keep the Chromium alpha support scope and publish both packages with SHA-256 checksums.
+
 ## 0.2.0-alpha.1 — 2026-11-07
 
 - Renamed the project and extension identity to Ogleans while retaining the reusable Translation Kernel v1 APIs.

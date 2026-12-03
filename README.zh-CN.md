@@ -4,7 +4,7 @@
 
 **Ogleans 是一个轻量、手势驱动的浏览器阅读层，内置可选的可组合翻译能力，并提供独立的本地文本收藏系统。**
 
-当前阶段：`v0.2.0-alpha.1`，仅验证 Chromium MV3。Firefox 打包尚未独立验证，因此不宣称支持 Firefox。
+当前阶段：`v0.2.0-alpha.2`，仅验证 Chromium MV3。Firefox 打包尚未独立验证，因此不宣称支持 Firefox。
 
 ![Ogleans 设置页：翻译模式、提供商策略、手势和收藏设置](docs/assets/extension-settings-v0.2.0-alpha.1.png)
 
@@ -129,7 +129,7 @@ Ogleans 不会读取其他扩展的存储、凭据或私有运行时消息。浏
 
 ## 安装
 
-1. 从[发布页](https://github.com/styayur/ogleans/releases)下载 `ogleans-chromium-v0.2.0-alpha.1.zip`。
+1. 从[发布页](https://github.com/styayur/ogleans/releases)下载 `ogleans-chromium-v0.2.0-alpha.2.zip`。
 2. 解压后打开 `chrome://extensions`。
 3. 开启开发者模式，选择“加载已解压的扩展程序”。
 4. 选择包含 `manifest.json` 的目录。

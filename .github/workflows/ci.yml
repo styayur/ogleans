@@ -28,7 +28,7 @@ jobs:
       - run: pnpm package
       - uses: actions/upload-artifact@v7
         with:
-          name: ogleans-v0.2.0-alpha.1
+          name: ogleans-v0.2.0-alpha.2
           path: release/
       - uses: actions/upload-artifact@v7
         if: failure()

@@ -34,8 +34,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" \
-            release/ogleans-chromium-v0.2.0-alpha.1.zip \
-            release/ogleans-sdk-v0.2.0-alpha.1.zip \
+            release/ogleans-chromium-v0.2.0-alpha.2.zip \
+            release/ogleans-sdk-v0.2.0-alpha.2.zip \
             release/SHA256SUMS.txt \
             --title "Ogleans ${GITHUB_REF_NAME}" \
             --notes-file docs/release-notes.md \
