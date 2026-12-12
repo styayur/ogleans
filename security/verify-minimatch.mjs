@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -20,6 +21,7 @@ for (const name of [
   for (const step of routes[name])
     consumer = createRequire(consumer.resolve(step));
   const target = consumer.resolve('minimatch');
+  assert.equal(consumer('minimatch/package.json').version, '11.0.12', name);
   execFileSync(
     process.execPath,
     [
