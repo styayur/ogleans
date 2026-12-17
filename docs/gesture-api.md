@@ -57,7 +57,36 @@ Configuration validation rejects errors. Prefix warnings are shown in settings a
 
 ## Default mappings
 
-See [README default gestures](../README.md#default-gestures). The mappings are stored in configuration, not in the recognizer. Users can add, remove or reassign actions in settings.
+Mouse trigger: **Alt + primary drag**. Gestures are configurable in settings.
+
+| Gesture          | Action                        |
+| ---------------- | ----------------------------- |
+| `up`             | Save selection                |
+| `down`           | Open collection               |
+| `left` / `right` | Previous / next saved passage |
+| `up,right`       | Toggle built-in translation   |
+| `right,up`       | Cycle display mode            |
+| `down,right`     | Restore original text         |
+| `down,left`      | Open dictionary               |
+| `left,right`     | Hide panel                    |
+
+Keyboard alternatives:
+
+| Shortcut                             | Action                             |
+| ------------------------------------ | ---------------------------------- |
+| `Alt+Shift+S`                        | Save selection                     |
+| `Alt+Shift+C`                        | Open collection                    |
+| `Alt+Shift+Left` / `Alt+Shift+Right` | Previous / next passage            |
+| `Alt+Shift+T`                        | Toggle built-in translation        |
+| `Alt+Shift+M`                        | Cycle display mode                 |
+| `Alt+Shift+R`                        | Restore original                   |
+| `Alt+Shift+D`                        | Open dictionary                    |
+| `Alt+Shift+H`                        | Hide panel                         |
+| `Escape`                             | Close the focused collection panel |
+
+Global browser shortcuts can be changed at `chrome://extensions/shortcuts`.
+
+The mappings are stored in configuration, not in the recognizer. Users can add, remove or reassign actions in settings.
 
 ## Lifecycle and accessibility
 
