@@ -17,7 +17,9 @@ Save passages from articles, revisit them with gestures and translate paragraphs
 
 The Chrome Web Store is not part of this alpha. Restricted browser pages cannot be read.
 
-Use **Alt + left drag** on an active page. Drag up to save a selection, down to open collections or up then right to toggle built-in translation. Keyboard equivalents are `Alt+Shift+S`, `Alt+Shift+C` and `Alt+Shift+T`.
+## Default gestures
+
+Use **Alt + primary drag** on an active page. Drag up to save a selection, down to open collections or up then right to toggle built-in translation. Keyboard equivalents are `Alt+Shift+S`, `Alt+Shift+C` and `Alt+Shift+T`.
 
 Search and tag saved passages, add notes or export JSON, Markdown or bookmarks. Back up settings and collections before moving the unpacked extension. Chrome may assign a different ID.
 
@@ -122,7 +124,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full layer contracts and failure 
 ## Documentation
 
 - [Architecture](ARCHITECTURE.md)
-- [Gesture API](docs/gesture-api.md)
+- [Default shortcuts and gesture API](docs/gesture-api.md#default-mappings)
 - [Provider scheduling](docs/provider-scheduling.md)
 - [External translation mode](docs/external-translation.md)
 - [Collection schema](docs/collection-schema.md)

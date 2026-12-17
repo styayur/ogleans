@@ -17,6 +17,8 @@
 
 当前 alpha 不包含 Chrome Web Store 上架。受限浏览器页面无法使用。
 
+## 默认手势
+
 在已激活的页面按住 **Alt + 鼠标主键**。向上拖动收藏选区，向下打开收藏，先上后右切换内置翻译。对应快捷键为 `Alt+Shift+S`、`Alt+Shift+C` 和 `Alt+Shift+T`。
 
 可按标签搜索摘录、添加笔记，或导出 JSON、Markdown 和书签。移动扩展目录前请备份配置和收藏，Chrome 可能分配新的扩展 ID。
@@ -73,7 +75,7 @@ pnpm benchmark
 ## 文档
 
 - [架构](ARCHITECTURE.md)
-- [手势 API](docs/gesture-api.md)
+- [完整快捷键与手势 API](docs/gesture-api.md#default-mappings)
 - [提供商调度](docs/provider-scheduling.md)
 - [外部翻译模式](docs/external-translation.md)
 - [收藏结构](docs/collection-schema.md)
