@@ -9,7 +9,7 @@ Ogleans is a reading core with three independently usable layers. Translation is
 │ floating controls          providers / renderer       search/export  │
 └───────────────┬───────────────────┬───────────────────────┬──────────┘
                 │                   │                       │
-          page DOM / UI       background worker       chrome.storage.local
+          page DOM / UI       background worker       IndexedDB + config
 ```
 
 The reusable packages are platform-neutral where possible. The MV3 application composes them and owns browser permissions.
@@ -72,7 +72,7 @@ The translation cache is bounded to 1,000 entries with a one-hour TTL. Cache key
 
 ## Collection persistence
 
-Collections live under the local `ogleans.collections.v1` storage key. The schema preserves:
+Collections use [extension-origin IndexedDB](docs/STORAGE.md) with the original local key retained for migration. The schema preserves:
 
 - stable item ID;
 - selected/displayed text and optional original text;

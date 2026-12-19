@@ -120,6 +120,21 @@ export class CollectionDatabase implements CollectionStorage {
     return rows;
   }
 
+  async find(id: string): Promise<CollectionItem | undefined> {
+    const row: unknown = await transact(
+      await this.database(),
+      'readonly',
+      (store) => store.get(id),
+    );
+    return row === undefined ? undefined : validateStoredItem(row);
+  }
+
+  async count() {
+    return transact(await this.database(), 'readonly', (store) =>
+      store.count(),
+    );
+  }
+
   async change(id: string, item?: CollectionItem) {
     await transact(await this.database(), 'readwrite', (store) => {
       if (item) store.put(item);

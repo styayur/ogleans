@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Move collections to extension IndexedDB, preserve trusted configuration access and retain recovery copies.
+
 ## 0.2.0-alpha.2 — 2026-12-03
 
 - Ship the segmenter ReDoS fix in the Chromium extension and reusable SDK.
