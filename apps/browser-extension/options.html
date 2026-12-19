@@ -15,7 +15,7 @@
             Translation is optional. Gestures and collections work without it.
           </p>
         </div>
-        <span class="chip">v0.2.0-alpha.3</span>
+        <span class="chip">v0.2.0-alpha.4</span>
       </header>
       <form id="config">
         <fieldset>
@@ -185,6 +185,17 @@
           <div class="buttons">
             <button type="button" id="enable-bookmarks">
               Request bookmark permission
+            </button>
+            <label
+              ><input type="checkbox" id="stream-backup" /> Stream to file
+              (large backups)</label
+            >
+            <select id="restore-mode" aria-label="Restore mode">
+              <option value="merge">Merge by ID (newest wins)</option>
+              <option value="replace">Replace all</option>
+            </select>
+            <button type="button" id="cancel-backup" hidden>
+              Cancel transfer
             </button>
             <button type="button" id="export-collection-json">
               Backup JSON

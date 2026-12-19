@@ -408,10 +408,20 @@ chrome.runtime.onMessage.addListener((message: unknown, sender, reply) => {
         return collections.remove(m.id);
       if (m.kind === 'collection.export') {
         if (m.format === 'markdown') return collections.exportMarkdown();
-        return collections.exportJson();
+        const data = await collections.exportJson();
+        if (new Blob([data]).size > 48 * 1024 * 1024)
+          throw Error('Use Options to export a large collection');
+        return data;
       }
       if (m.kind === 'collection.import' && typeof m.data === 'string') {
-        if (m.data.length > 10_000_000) throw new Error('Import is too large');
+        if (
+          m.data.length > 48 * 1024 * 1024 ||
+          new Blob([m.data]).size > 48 * 1024 * 1024 ||
+          m.data.startsWith(
+            '{"type":"ogleans-collection-export","schemaVersion":2',
+          )
+        )
+          throw new Error('Use Import collection in Options for this backup');
         return collections.importJson(
           m.data,
           m.mode === 'replace' ? 'replace' : 'merge',
@@ -438,10 +448,20 @@ chrome.runtime.onMessage.addListener((message: unknown, sender, reply) => {
       return collections.remove(m.id);
     if (m.kind === 'collection.export') {
       if (m.format === 'markdown') return collections.exportMarkdown();
-      return collections.exportJson();
+      const data = await collections.exportJson();
+      if (new Blob([data]).size > 48 * 1024 * 1024)
+        throw Error('Use Options to export a large collection');
+      return data;
     }
     if (m.kind === 'collection.import' && typeof m.data === 'string') {
-      if (m.data.length > 10_000_000) throw new Error('Import is too large');
+      if (
+        m.data.length > 48 * 1024 * 1024 ||
+        new Blob([m.data]).size > 48 * 1024 * 1024 ||
+        m.data.startsWith(
+          '{"type":"ogleans-collection-export","schemaVersion":2',
+        )
+      )
+        throw new Error('Use Import collection in Options for this backup');
       return collections.importJson(
         m.data,
         m.mode === 'replace' ? 'replace' : 'merge',

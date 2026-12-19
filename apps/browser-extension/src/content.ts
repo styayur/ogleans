@@ -204,6 +204,11 @@ export class OgleansUI {
     file.addEventListener('change', () => {
       const selected = file.files?.[0];
       if (!selected) return;
+      if (selected.size > 48 * 1024 * 1024) {
+        file.value = '';
+        this.toast('Use Import collection in Options for a large backup');
+        return;
+      }
       void selected
         .text()
         .then((data) => this.callbacks.onImport(data))

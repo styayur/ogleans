@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import './ui.css';
+import { backup, restore } from './backup';
 import {
   parseConfig,
   exportConfigPart,
@@ -40,10 +41,12 @@ async function send<T = unknown>(message: unknown): Promise<T> {
 }
 function download(
   filename: string,
-  content: string,
+  content: string | Blob,
   mime = 'application/json',
 ): void {
-  const url = URL.createObjectURL(new Blob([content], { type: mime }));
+  const url = URL.createObjectURL(
+    typeof content === 'string' ? new Blob([content], { type: mime }) : content,
+  );
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = filename;
@@ -397,7 +400,10 @@ async function save(config: KernelConfig): Promise<void> {
   status.textContent = 'Settings saved';
 }
 function failure(error: unknown): void {
-  status.textContent = message(error);
+  status.textContent =
+    error instanceof DOMException && error.name === 'QuotaExceededError'
+      ? 'Storage full. Existing collections were kept.'
+      : message(error);
 }
 document.getElementById('config')!.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -479,16 +485,63 @@ document.getElementById('reset')!.addEventListener('click', () => {
     })
     .catch(failure);
 });
-document
-  .getElementById('export-collection-json')!
-  .addEventListener('click', () => {
-    void send<string>({ kind: 'collection.export', format: 'json' })
-      .then((content) => download('ogleans-collection.json', content))
-      .then(() => {
-        status.textContent = 'Collection backup exported';
-      })
-      .catch(failure);
-  });
+const cancel = field<HTMLButtonElement>('cancel-backup');
+let active: AbortController | undefined;
+cancel.addEventListener('click', () => active?.abort());
+async function transfer(work: (signal: AbortSignal) => Promise<string>) {
+  if (active) return;
+  active = new AbortController();
+  cancel.hidden = false;
+  status.textContent = 'Checking backup…';
+  try {
+    status.textContent = await work(active.signal);
+  } catch (error) {
+    failure(error);
+  } finally {
+    active = undefined;
+    cancel.hidden = true;
+  }
+}
+field<HTMLButtonElement>('export-collection-json').addEventListener(
+  'click',
+  () => {
+    void transfer(async (signal) => {
+      const name = 'ogleans-collection.json';
+      // Direct streaming avoids accumulating a large backup in the extension heap.
+      if (field<HTMLInputElement>('stream-backup').checked) {
+        const picker = (
+          window as Window & {
+            showSaveFilePicker?: (options: {
+              suggestedName: string;
+            }) => Promise<FileSystemFileHandle>;
+          }
+        ).showSaveFilePicker;
+        if (!picker)
+          throw Error('Streaming needs a supported Chromium file picker');
+        const file = await picker.call(window, { suggestedName: name });
+        const stream = await file.createWritable();
+        try {
+          await backup((part) => stream.write(part), signal);
+          await stream.close();
+        } catch (e) {
+          await stream.abort().catch(() => {});
+          throw e;
+        }
+      } else {
+        const parts: Blob[] = [];
+        let bytes = 0;
+        await backup(async (part) => {
+          const chunk = new Blob([part]);
+          if ((bytes += chunk.size) > 96 * 1024 * 1024)
+            throw Error('Select Stream to file for backups over 96 MiB');
+          parts.push(chunk);
+        }, signal);
+        download(name, new Blob(parts, { type: 'application/json' }));
+      }
+      return 'Collection backup exported';
+    });
+  },
+);
 document
   .getElementById('export-collection-markdown')!
   .addEventListener('click', () => {
@@ -504,14 +557,20 @@ document
 field<HTMLInputElement>('import-collection').addEventListener('change', () => {
   const file = field<HTMLInputElement>('import-collection').files?.[0];
   if (!file) return;
-  void file
-    .text()
-    .then((data) => send({ kind: 'collection.import', data }))
-    .then(() => {
-      field<HTMLInputElement>('import-collection').value = '';
-      status.textContent = 'Collection imported';
-    })
-    .catch(failure);
+  const mode =
+    field<HTMLSelectElement>('restore-mode').value === 'replace'
+      ? 'replace'
+      : 'merge';
+  field<HTMLInputElement>('import-collection').value = '';
+  if (
+    mode === 'replace' &&
+    !confirm('Replace all current collections with this backup?')
+  )
+    return;
+  void transfer(async (signal) => {
+    const count = await restore(file, mode, signal);
+    return 'Collection imported (' + count + ')';
+  });
 });
 void send<KernelConfig>({ kind: 'config.get' })
   .then(async (config) => {
