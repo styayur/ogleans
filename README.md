@@ -42,7 +42,7 @@ Ogleans does not inspect another extension's storage, credentials or private run
 - Translation happens only after an explicit user action.
 - Provider requests reject redirects and omit browser credentials.
 - Translation output is text, never executable markup.
-- Collection data stays in local extension storage until exported.
+- Collection data stays in the extension. Source builds use [IndexedDB with legacy recovery](docs/STORAGE.md).
 - Exports omit provider credentials and custom secret headers.
 - Browser bookmark permission is optional and requested only when enabled.
 - Ogleans does not request persistent all-site host access; provider origins remain optional.

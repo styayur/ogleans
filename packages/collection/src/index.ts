@@ -79,6 +79,9 @@ export interface CreateCollectionInput {
 export interface CollectionStorage {
   load(): Promise<unknown>;
   save(items: CollectionItem[]): Promise<void>;
+  change?(id: string, item?: CollectionItem): Promise<void>;
+  find?(id: string): Promise<CollectionItem | undefined>;
+  count?(): Promise<number>;
 }
 export interface CollectionStoreOptions {
   now?: () => number;
@@ -367,6 +370,13 @@ function normalizeImported(
   base.annotation = annotationFor(id, base);
   return base;
 }
+export function validateStoredItem(value: unknown): CollectionItem {
+  const item = normalizeImported(value, new Date().toISOString());
+  if (item.id !== (value as CollectionItem).id)
+    throw new Error('Invalid stored collection id');
+  return item;
+}
+
 export class CollectionStore {
   private readonly now: () => number;
   private readonly createId: () => string;
@@ -440,16 +450,21 @@ export class CollectionStore {
       );
   }
   async get(id: string): Promise<CollectionItem | undefined> {
+    if (this.storage.find) return this.storage.find(id);
     return (await this.read()).find((item) => item.id === id);
   }
   async create(input: CreateCollectionInput): Promise<CollectionItem> {
     return this.serialize(async () => {
-      const items = await this.read();
-      if (items.length >= this.maxItems)
-        throw new Error('Collection limit reached');
+      const items =
+        this.storage.change && this.storage.count
+          ? undefined
+          : await this.read();
+      const count = items ? items.length : await this.storage.count!();
+      if (count >= this.maxItems) throw new Error('Collection limit reached');
       const createdAt = nowIso(this.now);
       const item = itemFromInput(input, this.createId(), createdAt);
-      await this.storage.save([item, ...items]);
+      if (this.storage.change) await this.storage.change(item.id, item);
+      else await this.storage.save([item, ...items!]);
       return item;
     });
   }
@@ -464,10 +479,14 @@ export class CollectionStore {
     },
   ): Promise<CollectionItem> {
     return this.serialize(async () => {
-      const items = await this.read();
-      const index = items.findIndex((item) => item.id === id);
-      if (index < 0) throw new Error('Collection item not found');
-      const current = items[index]!;
+      const items =
+        this.storage.change && this.storage.find
+          ? undefined
+          : await this.read();
+      const current = items
+        ? items.find((item) => item.id === id)
+        : await this.storage.find!(id);
+      if (!current) throw new Error('Collection item not found');
       const updatedAt = nowIso(this.now);
       const next: CollectionItem = {
         ...current,
@@ -500,17 +519,26 @@ export class CollectionStore {
       if (!next.note) delete next.note;
       if (!next.originalText) delete next.originalText;
       next.annotation = annotationFor(id, next);
-      items[index] = next;
-      await this.storage.save(items);
+      if (this.storage.change) await this.storage.change(id, next);
+      else
+        await this.storage.save(
+          items!.map((item) => (item.id === id ? next : item)),
+        );
       return next;
     });
   }
   async remove(id: string): Promise<boolean> {
     return this.serialize(async () => {
+      if (this.storage.find && this.storage.change) {
+        if (!(await this.storage.find(id))) return false;
+        await this.storage.change(id);
+        return true;
+      }
       const items = await this.read();
       const next = items.filter((item) => item.id !== id);
       if (next.length === items.length) return false;
-      await this.storage.save(next);
+      if (this.storage.change) await this.storage.change(id);
+      else await this.storage.save(next);
       return true;
     });
   }
@@ -519,21 +547,29 @@ export class CollectionStore {
     bookmark: BookmarkExport,
   ): Promise<CollectionItem> {
     return this.serialize(async () => {
-      const items = await this.read();
-      const index = items.findIndex((item) => item.id === id);
-      if (index < 0) throw new Error('Collection item not found');
+      const items =
+        this.storage.change && this.storage.find
+          ? undefined
+          : await this.read();
+      const current = items
+        ? items.find((item) => item.id === id)
+        : await this.storage.find!(id);
+      if (!current) throw new Error('Collection item not found');
       const next = {
-        ...items[index]!,
+        ...current,
         bookmarkExports: [
           bookmark,
-          ...items[index]!.bookmarkExports.filter(
+          ...current.bookmarkExports.filter(
             (entry) => entry.bookmarkId !== bookmark.bookmarkId,
           ),
         ].slice(0, 16),
         updatedAt: nowIso(this.now),
       };
-      items[index] = next;
-      await this.storage.save(items);
+      if (this.storage.change) await this.storage.change(id, next);
+      else
+        await this.storage.save(
+          items!.map((item) => (item.id === id ? next : item)),
+        );
       return next;
     });
   }

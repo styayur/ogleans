@@ -92,10 +92,30 @@ test('native bookmark export preserves existing bookmarks and provides HTML fall
   await expect
     .poll(async () =>
       worker.evaluate(async () => {
-        const stored = await chrome.storage.local.get('ogleans.collections.v1');
-        return (
-          (stored['ogleans.collections.v1'] as unknown[] | undefined) ?? []
-        ).length;
+        if (
+          !(await indexedDB.databases()).some(
+            (db) => db.name === 'ogleans.collections',
+          )
+        )
+          return 0;
+        return new Promise<number>((resolve, reject) => {
+          const req = indexedDB.open('ogleans.collections');
+          req.onerror = () => reject(req.error);
+          req.onsuccess = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('items')) {
+              db.close();
+              reject(new Error('Missing items'));
+              return;
+            }
+            const read = db.transaction('items').objectStore('items').count();
+            read.onsuccess = () => {
+              db.close();
+              resolve(read.result);
+            };
+            read.onerror = () => reject(read.error);
+          };
+        });
       }),
     )
     .toBe(1);
