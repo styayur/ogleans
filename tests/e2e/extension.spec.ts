@@ -664,13 +664,11 @@ test('framed restore refuses a missing chunk without replacing live records', as
   lines.splice(2, 1);
   await page.locator('#restore-mode').selectOption('replace');
   const restore = async (data: string) =>
-    page
-      .locator('#import-collection')
-      .setInputFiles({
-        name: 'backup.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(data),
-      });
+    page.locator('#import-collection').setInputFiles({
+      name: 'backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(data),
+    });
   await restore(lines.join('\n'));
   await expect(page.locator('#status')).toContainText(
     'Original collection retained',
