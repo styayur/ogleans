@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Ogleans",
-  "version": "0.2.0.4",
-  "version_name": "0.2.0-alpha.4",
+  "version": "0.2.0.5",
+  "version_name": "0.2.0-alpha.5",
   "description": "A gesture-driven reading layer with optional composable translation and independent local collections.",
   "minimum_chrome_version": "120",
   "permissions": ["activeTab", "scripting", "storage"],

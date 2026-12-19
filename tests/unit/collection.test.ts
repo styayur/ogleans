@@ -173,3 +173,47 @@ describe('text anchors and Text Fragments', () => {
     expect(html).not.toContain('<script>alert(1)</script>');
   });
 });
+
+it('round trips maximum multilingual legacy selections and rejects unbounded metadata before replacement', async () => {
+  const store = new CollectionStore(new MemoryStorage());
+  const text = '山'.repeat(10000);
+  await store.importJson([{ id: 'long', text }], 'replace');
+  const before = await store.list();
+  expect(before[0].text).toBe(text);
+  expect(before[0].anchor.textFragment).toBe(
+    '#:~:text=' + encodeURIComponent(text),
+  );
+  await store.importJson(await store.exportJson(), 'replace');
+  expect(await store.list()).toEqual(before);
+  await expect(
+    store.importJson(
+      [
+        {
+          id: 'bad',
+          text,
+          translations: [
+            {
+              text: 'ok',
+              provenance: 'built-in',
+              capturedAt: '9'.repeat(4300000),
+            },
+          ],
+        },
+      ],
+      'replace',
+    ),
+  ).rejects.toThrow();
+  await expect(
+    store.importJson(
+      [
+        {
+          id: 'bad',
+          text,
+          source: { url: 'https://example.org/' + 'a'.repeat(2200000) },
+        },
+      ],
+      'replace',
+    ),
+  ).rejects.toThrow();
+  expect(await store.list()).toEqual(before);
+});

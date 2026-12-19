@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-alpha.5
+
+Read long generated text fragments from earlier JSON imports. Refuse records outside the framed backup budget before committing them, including oversized translation metadata.
+
 ## 0.2.0-alpha.4
 
 Back up large collections from Options with checked JSON chunks. Stage imports before atomic merge or replacement. Verify legacy data before activating it and page by date in IndexedDB. No permission changes.

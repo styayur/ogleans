@@ -102,6 +102,14 @@ export interface DOMTextIndex {
 const SKIP_TEXT =
   'script,style,noscript,textarea,[data-ogleans-ui],[data-ogleans-translation],[data-tk-translation]';
 const MAX_ITEMS = 10000;
+export const MAX_COLLECTION_ROW_BYTES = 4 * 1024 * 1024;
+export function checkBackupSize(item: CollectionItem) {
+  if (
+    new TextEncoder().encode(JSON.stringify(item)).length >
+    MAX_COLLECTION_ROW_BYTES
+  )
+    throw new Error('Collection item exceeds the 4 MiB backup budget');
+}
 const MAX_TEXT = 10000;
 const MAX_NOTE = 5000;
 
@@ -157,7 +165,7 @@ function translations(
     return {
       text,
       provenance: translation.provenance,
-      capturedAt: translation.capturedAt ?? '',
+      capturedAt: clampText(translation.capturedAt, 64),
       ...(translation.providerId
         ? { providerId: clampText(translation.providerId, 64) }
         : {}),
@@ -194,7 +202,13 @@ function normalizeAnchor(value: TextAnchor): TextAnchor {
       ...(suffix ? { suffix } : {}),
     },
     position: { type: 'TextPositionSelector', start, end },
-    textFragment: clampText(value.textFragment, 4096),
+    // Older fallback anchors contain the entire percent-encoded selection.
+    // Accept that exact derivation without relaxing the bound on arbitrary input.
+    textFragment:
+      value.textFragment?.length > 4096 &&
+      value.textFragment === `#:~:text=${encodeURIComponent(exact)}`
+        ? value.textFragment
+        : clampText(value.textFragment, 4096),
     quality: value.quality === 'selection-only' ? 'selection-only' : 'exact',
   };
 }
@@ -261,7 +275,7 @@ function itemFromInput(
     : undefined;
   const source = {
     url: safeUrl(input.sourceUrl),
-    title: clampText(input.sourceTitle, 512) || input.sourceUrl,
+    title: clampText(input.sourceTitle, 512) || input.sourceUrl.slice(0, 512),
     ...(input.author ? { author: clampText(input.author, 256) } : {}),
     ...(input.sourceLanguage
       ? { sourceLanguage: clampText(input.sourceLanguage, 32) }
@@ -347,7 +361,12 @@ export function normalizeImported(
       : [],
     source: {
       url: source.url ? safeUrl(source.url) : '',
-      title: clampText(source.title, 512) || text.slice(0, 80),
+      title:
+        typeof source.title === 'string' &&
+        source.title.length > 512 &&
+        safeUrl(source.title) === source.url
+          ? source.title
+          : clampText(source.title, 512) || text.slice(0, 80),
       ...(source.author ? { author: clampText(source.author, 256) } : {}),
       ...(source.sourceLanguage
         ? { sourceLanguage: clampText(source.sourceLanguage, 32) }
@@ -472,6 +491,7 @@ export class CollectionStore {
       if (count >= this.maxItems) throw new Error('Collection limit reached');
       const createdAt = nowIso(this.now);
       const item = itemFromInput(input, this.createId(), createdAt);
+      checkBackupSize(item);
       if (this.storage.change) await this.storage.change(item.id, item);
       else await this.storage.save([item, ...items!]);
       return item;
@@ -528,6 +548,7 @@ export class CollectionStore {
       if (!next.note) delete next.note;
       if (!next.originalText) delete next.originalText;
       next.annotation = annotationFor(id, next);
+      checkBackupSize(next);
       if (this.storage.change) await this.storage.change(id, next);
       else
         await this.storage.save(
@@ -612,6 +633,7 @@ export class CollectionStore {
       const imported = payload.map((item) =>
         normalizeImported(item, fallbackNow),
       );
+      imported.forEach(checkBackupSize);
       if (new Set(imported.map((x) => x.id)).size !== imported.length)
         throw new Error('Duplicate collection id');
       if (mode === 'replace') {

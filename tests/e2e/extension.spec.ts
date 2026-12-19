@@ -398,7 +398,7 @@ test('release manifest keeps bookmark access optional', async () => {
   expect(manifest.permissions).not.toContain('bookmarks');
   expect(manifest.optional_permissions).toContain('bookmarks');
   expect(manifest.name).toBe('Ogleans');
-  expect(manifest.version_name).toBe('0.2.0-alpha.4');
+  expect(manifest.version_name).toBe('0.2.0-alpha.5');
 });
 
 for (const mode of ['disabled', 'external'] as const)

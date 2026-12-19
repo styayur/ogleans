@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {
   COLLECTION_EXPORT_TYPE,
+  MAX_COLLECTION_ROW_BYTES,
+  checkBackupSize,
   normalizeImported,
   validateStoredItem,
   type CollectionItem,
@@ -13,7 +15,7 @@ const storage = new CollectionDatabase(
   chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' }),
 );
 const maxItems = 10000;
-const maxRow = 4 * 1024 * 1024;
+const maxRow = MAX_COLLECTION_ROW_BYTES;
 const maxFrame = maxRow + 1024;
 const maxBytes = maxItems * maxFrame + 4096;
 const prefix =
@@ -51,7 +53,7 @@ function transaction<T>(
 }
 function checked(item: unknown) {
   const row = validateStoredItem(item);
-  requireValid(encoder.encode(JSON.stringify(row)).byteLength <= maxRow);
+  checkBackupSize(row);
   return row;
 }
 export async function backup(
