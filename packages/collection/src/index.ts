@@ -82,6 +82,8 @@ export interface CollectionStorage {
   change?(id: string, item?: CollectionItem): Promise<void>;
   find?(id: string): Promise<CollectionItem | undefined>;
   count?(): Promise<number>;
+  page?(offset: number, limit: number): Promise<CollectionItem[]>;
+  exclusive?<T>(run: () => Promise<T>): Promise<T>;
 }
 export interface CollectionStoreOptions {
   now?: () => number;
@@ -296,7 +298,7 @@ function itemFromInput(
     annotation: annotationFor(id, base),
   };
 }
-function normalizeImported(
+export function normalizeImported(
   value: unknown,
   fallbackNow: string,
 ): CollectionItem {
@@ -391,7 +393,9 @@ export class CollectionStore {
     this.maxItems = Math.min(MAX_ITEMS, options.maxItems ?? MAX_ITEMS);
   }
   private serialize<T>(operation: () => Promise<T>): Promise<T> {
-    const next = this.queue.then(operation, operation);
+    const invoke = () =>
+      this.storage.exclusive ? this.storage.exclusive(operation) : operation();
+    const next = this.queue.then(invoke, invoke);
     this.queue = next.then(
       () => undefined,
       () => undefined,
@@ -412,6 +416,11 @@ export class CollectionStore {
       .filter((item): item is CollectionItem => !!item);
   }
   async list(query: CollectionListQuery = {}): Promise<CollectionItem[]> {
+    if (this.storage.page && !query.query?.trim() && !query.tags?.length)
+      return this.storage.page(
+        Math.max(0, Math.trunc(query.offset ?? 0)),
+        Math.min(200, Math.max(1, Math.trunc(query.limit ?? 100))),
+      );
     const items = await this.read();
     const terms = (query.query ?? '')
       .trim()
@@ -579,6 +588,15 @@ export class CollectionStore {
   ): Promise<number> {
     return this.serialize(async () => {
       const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+      if (
+        parsed &&
+        typeof parsed === 'object' &&
+        'schemaVersion' in parsed &&
+        parsed.schemaVersion !== 1
+      )
+        throw Error(
+          'Unsupported collection version. Open Options for framed backups.',
+        );
       const payload =
         parsed &&
         typeof parsed === 'object' &&
@@ -594,6 +612,8 @@ export class CollectionStore {
       const imported = payload.map((item) =>
         normalizeImported(item, fallbackNow),
       );
+      if (new Set(imported.map((x) => x.id)).size !== imported.length)
+        throw new Error('Duplicate collection id');
       if (mode === 'replace') {
         await this.storage.save(imported);
         return imported.length;
@@ -605,9 +625,11 @@ export class CollectionStore {
         if (!current || item.updatedAt >= current.updatedAt)
           byId.set(item.id, item);
       }
-      const merged = [...byId.values()]
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .slice(0, this.maxItems);
+      if (byId.size > this.maxItems)
+        throw new Error('Merge exceeds collection limit');
+      const merged = [...byId.values()].sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt),
+      );
       await this.storage.save(merged);
       return imported.length;
     });

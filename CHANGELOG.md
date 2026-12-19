@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-alpha.4
+
+Back up large collections from Options with checked JSON chunks. Stage imports before atomic merge or replacement. Verify legacy data before activating it and page by date in IndexedDB. No permission changes.
+
 ## 0.2.0-alpha.3
 
 Move collections to extension IndexedDB, preserve trusted configuration access and retain recovery copies.

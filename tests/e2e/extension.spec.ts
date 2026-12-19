@@ -398,7 +398,7 @@ test('release manifest keeps bookmark access optional', async () => {
   expect(manifest.permissions).not.toContain('bookmarks');
   expect(manifest.optional_permissions).toContain('bookmarks');
   expect(manifest.name).toBe('Ogleans');
-  expect(manifest.version_name).toBe('0.2.0-alpha.3');
+  expect(manifest.version_name).toBe('0.2.0-alpha.4');
 });
 
 for (const mode of ['disabled', 'external'] as const)
@@ -636,4 +636,54 @@ test('legacy collection is verified and survives worker restart and failed updat
         ],
     ),
   ).toHaveLength(1);
+});
+
+test('framed restore refuses a missing chunk without replacing live records', async () => {
+  const page = await context.newPage();
+  await page.goto('chrome-extension://' + id + '/options.html');
+  page.on('dialog', (d) => void d.accept());
+  const seed = await page.evaluate(async () =>
+    chrome.runtime.sendMessage({
+      kind: 'collection.import',
+      mode: 'replace',
+      data: JSON.stringify(
+        Array.from({ length: 65 }, (_, i) => ({
+          id: 'row-' + i,
+          text: 'Flowering dates 花期 ' + i,
+          note: 'rainfall',
+        })),
+      ),
+    }),
+  );
+  expect(seed.ok).toBe(true);
+  const download = page.waitForEvent('download');
+  await page.locator('#export-collection-json').click();
+  const raw = await readFile(await (await download).path(), 'utf8');
+  expect(JSON.parse(raw).chunks.length).toBe(3);
+  const lines = raw.split('\n');
+  lines.splice(2, 1);
+  await page.locator('#restore-mode').selectOption('replace');
+  const restore = async (data: string) =>
+    page
+      .locator('#import-collection')
+      .setInputFiles({
+        name: 'backup.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(data),
+      });
+  await restore(lines.join('\n'));
+  await expect(page.locator('#status')).toContainText(
+    'Original collection retained',
+  );
+  const list = async () =>
+    page.evaluate(
+      async () =>
+        (await chrome.runtime.sendMessage({ kind: 'collection.list' })).result,
+    );
+  expect(await list()).toHaveLength(65);
+  await restore(raw);
+  await expect(page.locator('#status')).toContainText(
+    'Collection imported (65)',
+  );
+  expect(await list()).toHaveLength(65);
 });

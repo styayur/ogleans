@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {
   validateStoredItem,
+  normalizeImported,
   type CollectionItem,
   type CollectionStorage,
 } from '../../../packages/collection/src/index';
@@ -13,11 +14,18 @@ const legacyKeys = [
 
 function open() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('ogleans.collections', 1);
+    const request = indexedDB.open('ogleans.collections', 2);
     let blocked = false;
     request.onupgradeneeded = () => {
-      request.result.createObjectStore('items', { keyPath: 'id' });
-      request.result.createObjectStore('meta');
+      const db = request.result;
+      if (!db.objectStoreNames.contains('items')) {
+        db.createObjectStore('items', { keyPath: 'id' });
+        db.createObjectStore('meta');
+      }
+      request
+        .transaction!.objectStore('items')
+        .createIndex('byDate', 'createdAt');
+      db.createObjectStore('stage', { keyPath: 'id' });
     };
     request.onblocked = () => {
       blocked = true;
@@ -56,22 +64,42 @@ async function initialize() {
     const marker: unknown = await transact(db, 'readonly', (_, meta) =>
       meta.get('schema'),
     );
-    if (marker === 1) return db;
-    if (marker !== undefined) throw new Error('Unknown collection schema');
+    if (marker === 1) {
+      let count!: IDBRequest<number>;
+      const indexed = await transact(db, 'readonly', (s) => {
+        count = s.count();
+        return s.index('byDate').count();
+      });
+      if (count.result !== indexed)
+        throw Error('Missing creation date in collection');
+      return db;
+    }
+    if (marker !== undefined && marker !== 'prepared')
+      throw new Error('Unknown collection schema');
     const values = await chrome.storage.local.get(legacyKeys);
     const key = legacyKeys.find((k) => values[k] !== undefined);
     const source: unknown = key ? values[key] : [];
     if (!Array.isArray(source))
       throw new Error('Invalid collection. Original retained');
+    if (source.length > 10000) throw new Error('Collection limit reached');
     const records = source.map(validateStoredItem);
-    await transact(db, 'readwrite', (store, meta) => {
-      for (const item of records) store.add(item);
-      return meta.add(1, 'schema');
-    });
+    if (marker === undefined)
+      await transact(db, 'readwrite', (store, meta) => {
+        for (const item of records) store.add(item);
+        return meta.add('prepared', 'schema');
+      });
     const rows: CollectionItem[] = await transact(db, 'readonly', (store) =>
       store.getAll(),
     );
     const found = new Map(rows.map((item) => [item.id, item]));
+    // Imports predating timestamps receive the stored fallback on retry.
+    if (marker === 'prepared')
+      for (const [i, item] of records.entries()) {
+        const original = source[i] as Partial<CollectionItem>;
+        const saved = found.get(item.id);
+        if (saved && !original.createdAt)
+          records[i] = normalizeImported(original, saved.createdAt);
+      }
     if (
       rows.length !== records.length ||
       records.some(
@@ -79,6 +107,7 @@ async function initialize() {
       )
     )
       throw new Error('Collection verification failed. Original retained');
+    await transact(db, 'readwrite', (_, meta) => meta.put(1, 'schema'));
     return db;
   } catch (error) {
     db.close();
@@ -92,7 +121,8 @@ export class CollectionDatabase implements CollectionStorage {
 
   private async database() {
     await this.ready;
-    this.connection ??= initialize()
+    this.connection ??= navigator.locks
+      .request('ogleans.collections.init', initialize)
       .then((db) => {
         db.onversionchange = () => {
           db.close();
@@ -108,6 +138,42 @@ export class CollectionDatabase implements CollectionStorage {
         throw error;
       });
     return this.connection;
+  }
+
+  exclusive<T>(run: () => Promise<T>): Promise<T> {
+    return navigator.locks.request('ogleans.collections.write', run);
+  }
+  async transfer<T>(run: (db: IDBDatabase) => Promise<T>) {
+    return this.exclusive(async () => run(await this.database()));
+  }
+  async page(offset: number, limit: number): Promise<CollectionItem[]> {
+    const db = await this.database();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('items');
+      const store = tx.objectStore('items'),
+        index = store.index('byDate');
+
+      const cursor = index.openCursor(null, 'prev');
+      const rows: CollectionItem[] = [];
+      let skip = offset;
+      tx.onabort = () => reject(tx.error ?? Error('Damaged collection'));
+      tx.oncomplete = () => resolve(rows);
+      cursor.onsuccess = () => {
+        try {
+          const c = cursor.result;
+          if (!c) return;
+          if (skip) {
+            c.advance(skip);
+            skip = 0;
+            return;
+          }
+          rows.push(validateStoredItem(c.value));
+          if (rows.length < limit) c.continue();
+        } catch {
+          tx.abort();
+        }
+      };
+    });
   }
 
   async load(): Promise<CollectionItem[]> {
