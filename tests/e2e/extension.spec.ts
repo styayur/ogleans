@@ -606,16 +606,28 @@ test('legacy collection is verified and survives worker restart and failed updat
   expect(error.ok).toBe(false);
   const session = await context.newCDPSession(page);
   let version = '';
+  let stopped = false;
   session.on('ServiceWorker.workerVersionUpdated', (event) => {
-    for (const v of event.versions)
-      if (v.scriptURL === worker.url() && v.runningStatus === 'running')
-        version = v.versionId;
+    for (const v of event.versions) {
+      if (v.scriptURL !== worker.url()) continue;
+      if (v.runningStatus === 'running') version = v.versionId;
+      if (v.runningStatus === 'stopped') stopped = true;
+    }
   });
   await session.send('ServiceWorker.enable');
   await expect.poll(() => version).not.toBe('');
   await session.send('ServiceWorker.stopWorker', { versionId: version });
-  await expect.poll(() => context.serviceWorkers().length).toBe(0);
+  await expect.poll(() => stopped).toBe(true);
   expect(await list()).toEqual(before);
+  // The new worker must also have lost the injected failure in the previous JS realm.
+  const saved = await page.evaluate(async () =>
+    chrome.runtime.sendMessage({
+      kind: 'collection.update',
+      id: 'old',
+      patch: { note: 'After restart' },
+    }),
+  );
+  expect(saved.result.note).toBe('After restart');
   expect(
     await page.evaluate(
       async () =>
