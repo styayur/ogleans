@@ -79,6 +79,7 @@ export interface CreateCollectionInput {
 export interface CollectionStorage {
   load(): Promise<unknown>;
   save(items: CollectionItem[]): Promise<void>;
+  change?(id: string, item?: CollectionItem): Promise<void>;
 }
 export interface CollectionStoreOptions {
   now?: () => number;
@@ -367,6 +368,13 @@ function normalizeImported(
   base.annotation = annotationFor(id, base);
   return base;
 }
+export function validateStoredItem(value: unknown): CollectionItem {
+  const item = normalizeImported(value, new Date().toISOString());
+  if (item.id !== (value as CollectionItem).id)
+    throw new Error('Invalid stored collection id');
+  return item;
+}
+
 export class CollectionStore {
   private readonly now: () => number;
   private readonly createId: () => string;
@@ -449,7 +457,8 @@ export class CollectionStore {
         throw new Error('Collection limit reached');
       const createdAt = nowIso(this.now);
       const item = itemFromInput(input, this.createId(), createdAt);
-      await this.storage.save([item, ...items]);
+      if (this.storage.change) await this.storage.change(item.id, item);
+      else await this.storage.save([item, ...items]);
       return item;
     });
   }
@@ -501,7 +510,8 @@ export class CollectionStore {
       if (!next.originalText) delete next.originalText;
       next.annotation = annotationFor(id, next);
       items[index] = next;
-      await this.storage.save(items);
+      if (this.storage.change) await this.storage.change(id, next);
+      else await this.storage.save(items);
       return next;
     });
   }
@@ -510,7 +520,8 @@ export class CollectionStore {
       const items = await this.read();
       const next = items.filter((item) => item.id !== id);
       if (next.length === items.length) return false;
-      await this.storage.save(next);
+      if (this.storage.change) await this.storage.change(id);
+      else await this.storage.save(next);
       return true;
     });
   }
@@ -533,7 +544,8 @@ export class CollectionStore {
         updatedAt: nowIso(this.now),
       };
       items[index] = next;
-      await this.storage.save(items);
+      if (this.storage.change) await this.storage.change(id, next);
+      else await this.storage.save(items);
       return next;
     });
   }

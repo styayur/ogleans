@@ -11,40 +11,19 @@ import {
   CollectionStore,
   textFragmentUrl,
   type CollectionListQuery,
-  type CollectionStorage,
   type CollectionItem,
 } from '../../../packages/collection/src/index';
 import { createProvider } from '../../../examples/providers/src/index';
 import { MultiProviderScheduler } from '../../../packages/scheduler/src/index';
 import type { TranslationSegment } from '../../../packages/shared/src/index';
 
+import { CollectionDatabase } from './collection-database';
+
 const CONFIG_KEY = 'config';
-const COLLECTIONS_KEY = 'ogleans.collections.v1';
-const LEGACY_COLLECTIONS_KEYS = [
-  'translationKernel.collections',
-  'tk.collections',
-];
 const ready = chrome.storage.local.setAccessLevel({
   accessLevel: 'TRUSTED_CONTEXTS',
 });
-class ChromeCollectionStorage implements CollectionStorage {
-  async load(): Promise<unknown> {
-    await ready;
-    const values = await chrome.storage.local.get([
-      COLLECTIONS_KEY,
-      ...LEGACY_COLLECTIONS_KEYS,
-    ]);
-    if (values[COLLECTIONS_KEY] !== undefined) return values[COLLECTIONS_KEY];
-    for (const key of LEGACY_COLLECTIONS_KEYS)
-      if (values[key] !== undefined) return values[key];
-    return [];
-  }
-  async save(items: CollectionItem[]): Promise<void> {
-    await ready;
-    await chrome.storage.local.set({ [COLLECTIONS_KEY]: items });
-  }
-}
-const collections = new CollectionStore(new ChromeCollectionStorage());
+const collections = new CollectionStore(new CollectionDatabase(ready));
 interface ActiveJob {
   tabId: number;
   controller: AbortController;

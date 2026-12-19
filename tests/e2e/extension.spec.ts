@@ -164,14 +164,38 @@ async function clearCollections() {
 }
 async function collectionItems() {
   return worker.evaluate(async () => {
-    const stored = await chrome.storage.local.get('ogleans.collections.v1');
-    return (stored['ogleans.collections.v1'] ?? []) as Array<{
-      id: string;
-      text: string;
-      captureKind: string;
-      note?: string;
-      tags: string[];
-    }>;
+    if (
+      !(await indexedDB.databases()).some(
+        (db) => db.name === 'ogleans.collections',
+      )
+    )
+      return [];
+    return new Promise<
+      Array<{
+        id: string;
+        text: string;
+        captureKind: string;
+        note?: string;
+        tags: string[];
+      }>
+    >((resolve, reject) => {
+      const req = indexedDB.open('ogleans.collections');
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('items')) {
+          db.close();
+          reject(new Error('Missing items'));
+          return;
+        }
+        const read = db.transaction('items').objectStore('items').getAll();
+        read.onsuccess = () => {
+          db.close();
+          resolve(read.result);
+        };
+        read.onerror = () => reject(read.error);
+      };
+    });
   });
 }
 async function selectText(page: Page, paragraph = 0) {
@@ -536,4 +560,68 @@ test('gesture mappings are configurable and conflicts are shown before save', as
     ),
   ).toBe(true);
   await page.close();
+});
+
+test('legacy collection is verified and survives worker restart and failed update', async () => {
+  await worker.evaluate(async () => {
+    await chrome.storage.local.set({
+      'ogleans.collections.v1': [
+        {
+          id: 'old',
+          text: 'Selected',
+          originalText: 'Original',
+          note: 'Private',
+          tags: ['test'],
+          source: { url: 'https://example.org/', title: 'Example' },
+        },
+      ],
+    });
+  });
+  const page = await context.newPage();
+  await page.goto('chrome-extension://' + id + '/options.html');
+  const list = () =>
+    page.evaluate(async () =>
+      chrome.runtime.sendMessage({ kind: 'collection.list' }),
+    );
+  const before = await list();
+  expect(before.result[0]).toMatchObject({
+    id: 'old',
+    text: 'Selected',
+    originalText: 'Original',
+    note: 'Private',
+    tags: ['test'],
+  });
+  await worker.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+  });
+  const error = await page.evaluate(async () =>
+    chrome.runtime.sendMessage({
+      kind: 'collection.update',
+      id: 'old',
+      patch: { note: 'broken' },
+    }),
+  );
+  expect(error.ok).toBe(false);
+  const session = await context.newCDPSession(page);
+  let version = '';
+  session.on('ServiceWorker.workerVersionUpdated', (event) => {
+    for (const v of event.versions)
+      if (v.scriptURL === worker.url() && v.runningStatus === 'running')
+        version = v.versionId;
+  });
+  await session.send('ServiceWorker.enable');
+  await expect.poll(() => version).not.toBe('');
+  await session.send('ServiceWorker.stopWorker', { versionId: version });
+  await expect.poll(() => context.serviceWorkers().length).toBe(0);
+  expect(await list()).toEqual(before);
+  expect(
+    await page.evaluate(
+      async () =>
+        (await chrome.storage.local.get('ogleans.collections.v1'))[
+          'ogleans.collections.v1'
+        ],
+    ),
+  ).toHaveLength(1);
 });
