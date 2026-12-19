@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {
   validateStoredItem,
+  checkBackupSize,
   normalizeImported,
   type CollectionItem,
   type CollectionStorage,
@@ -83,6 +84,7 @@ async function initialize() {
       throw new Error('Invalid collection. Original retained');
     if (source.length > 10000) throw new Error('Collection limit reached');
     const records = source.map(validateStoredItem);
+    records.forEach(checkBackupSize);
     if (marker === undefined)
       await transact(db, 'readwrite', (store, meta) => {
         for (const item of records) store.add(item);
@@ -202,6 +204,7 @@ export class CollectionDatabase implements CollectionStorage {
   }
 
   async change(id: string, item?: CollectionItem) {
+    if (item) checkBackupSize(item);
     await transact(await this.database(), 'readwrite', (store) => {
       if (item) store.put(item);
       else store.delete(id);

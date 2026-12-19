@@ -25,3 +25,5 @@ Windows Chromium 1260 single-run ms. Batch includes normalization and annotation
 | 10000 | 11808891 bytes rejected against 10485760 quota | outside import cap | not measured        |
 
 An intermediate whole-list lookup took 148 / 145 ms at 5000 rows. Indexed lookup removes that scan. No autosave timer. Run pnpm check after installing Chromium. The extension suite injects a quota failure, stops the MV3 worker via CDP, verifies the previous item and writes again in a fresh worker. Provider availability and browser-store distribution are outside these measurements.
+
+The alpha.5 follow-up accepts long legacy percent-encoded anchors only when they match the exact selection. Arbitrary fragments retain their 4096-character limit. The previous inline importer could save an unreadable 10,000-character Chinese selection or admit an oversized timestamp. The collection adapter now checks the canonical backup budget before replacing live rows. Reopen with this reader to recover a long generated fragment. Preserve the original file if a malformed record must be corrected.
