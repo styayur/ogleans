@@ -60,9 +60,7 @@
     {
       "path": "apps/browser-extension/src/ui-styles.ts",
       "blob": "350e9eada702efdfa622da2e512aad5a78d2f99d",
-      "history": [
-        "5bdeea9829072b938d7eb0c72465192e72173e71"
-      ]
+      "history": ["5bdeea9829072b938d7eb0c72465192e72173e71"]
     },
     {
       "path": "apps/browser-extension/src/ui.css",
