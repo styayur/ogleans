@@ -4,13 +4,15 @@ on:
     tags:
       - 'v*'
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # originally v7, v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # originally v7, v7.2.0
         with:
           node-version: 24
@@ -25,17 +27,40 @@ jobs:
         run: cd release && sha256sum -c SHA256SUMS.txt
       - name: Require alpha gate for prerelease tag
         run: |
+          test "v$(jq -er .version package.json)" = "$GITHUB_REF_NAME"
           if [[ "${GITHUB_REF_NAME}" != *-* ]]; then
             echo "Stable release blocked: alpha release gates have not been promoted." >&2
             exit 1
           fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-bundle
+          path: release
+          if-no-files-found: error
+          retention-days: 2
+
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-bundle
+          path: release
+      - working-directory: release
+        run: sha256sum -c SHA256SUMS.txt
       - name: Create prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" \
-            release/ogleans-chromium-v0.2.0-alpha.5.zip \
-            release/ogleans-sdk-v0.2.0-alpha.5.zip \
+            "release/ogleans-chromium-${GITHUB_REF_NAME}.zip" \
+            "release/ogleans-sdk-${GITHUB_REF_NAME}.zip" \
             release/SHA256SUMS.txt \
             --title "Ogleans ${GITHUB_REF_NAME}" \
             --notes-file docs/release-notes.md \
