@@ -1,6 +1,6 @@
 # Security
 
-Report vulnerabilities privately using the repository's GitHub private vulnerability reporting when enabled. If unavailable, open an issue requesting a private contact without publishing exploit details, keys or private browsing content. The supported line for this alpha is `0.2.0-alpha.2` in Chromium.
+[Report a vulnerability privately](https://github.com/styayur/ogleans/security/advisories/new). Omit provider keys, request headers and private browsing content. Include the Chromium version and exact build. Reports cover the latest stable release and the current Chromium alpha.
 
 ## Trust boundaries
 

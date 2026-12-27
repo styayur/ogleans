@@ -1,5 +1,13 @@
 name: CI
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -7,12 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # originally v7, v7.0.1
+        with:
+          persist-credentials: false
       - name: Replay native auto-merge admission and race cases
         run: python tests/test_native_automerge.py -v
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # originally v7, v7.2.0
         with:
           node-version: 24
-      - run: npm install -g pnpm@12.4.2
+      - run: npm install -g pnpm@12.28.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:minimatch
       - run: pnpm exec playwright install --with-deps chromium
