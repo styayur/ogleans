@@ -1,6 +1,6 @@
 # Browser application · Additional license option
 
-For the original application code exclusively owned by styayur in the exact files and Git blobs listed in [licensing.json](licensing.json), styayur grants a choice of **AGPL-3.0-only OR GPL-3.0-or-later**. See the [GNU Affero General Public License version 3](LICENSES/AGPL-3.0-only.txt). The existing GPL-3.0-or-later grant remains available, including where it is recorded in source headers. This additional permission does not limit it.
+For the original application code exclusively owned by styayur in the exact files and Git blobs listed in [licensing.json](licensing.json), styayur grants a choice of **AGPL-3.0-only OR GPL-3.0-or-later**. See the [GNU Affero General Public License version 3](licenses/AGPL-3.0-only.txt). The existing GPL-3.0-or-later grant remains available, including where it is recorded in source headers. This additional permission does not limit it.
 
 The list records file histories reviewed at [the source revision](https://github.com/styayur/ogleans/tree/2c6d663506656596fe66e9503585dd67e037cda3). The grant applies only to the owner's original contributions. It does not extend to other authors' contributions, third-party material, generated content of uncertain origin or subsequent changes. In particular, it excludes SDK, examples, reusable MPL packages, user data and service-provider content. No rights in user content are claimed.
 
