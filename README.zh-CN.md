@@ -89,3 +89,5 @@ pnpm benchmark
 ## 许可证
 
 可复用包、SDK、示例、文档和测试/构建支持采用 **MPL-2.0**。`apps/browser-extension/` 下的浏览器应用及分发包采用 **GPL-3.0-or-later**。第三方依赖保留其原始许可证。详见 [NOTICE](NOTICE)、[THIRD_PARTY.md](THIRD_PARTY.md) 和[许可证边界](docs/licensing.md)。
+
+[指定应用文件的 AGPL 许可选项](APPLICATION-LICENSE.md)

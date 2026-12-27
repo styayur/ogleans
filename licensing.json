@@ -1,0 +1,76 @@
+{
+  "baseline": "2c6d663506656596fe66e9503585dd67e037cda3",
+  "spdxExpression": "AGPL-3.0-only OR GPL-3.0-or-later",
+  "scope": "Original application code exclusively owned by styayur in the listed Git blobs only",
+  "excluded": "SDK, examples, reusable MPL packages, user data and service-provider content",
+  "files": [
+    {
+      "path": "apps/browser-extension/src/background.ts",
+      "blob": "c52c0c8c43a606895501b129fb7873cfd7b227eb",
+      "history": [
+        "34810db97274b677c1af73f48649d8c8ba4c04c6",
+        "0e7f1862977cb059068e91c2463673394489d3db",
+        "5bdeea9829072b938d7eb0c72465192e72173e71",
+        "69474a5a0d96a094915b3881eb280fe0efbdc76c"
+      ]
+    },
+    {
+      "path": "apps/browser-extension/src/backup.ts",
+      "blob": "dd985e765172b4dc2a87838c622bf237ac4114bc",
+      "history": [
+        "c0570641251cc21a3bad503ee75452e7b446496d",
+        "34810db97274b677c1af73f48649d8c8ba4c04c6"
+      ]
+    },
+    {
+      "path": "apps/browser-extension/src/collection-database.ts",
+      "blob": "10135c97828aae7a555652650a88f00b571847f6",
+      "history": [
+        "c0570641251cc21a3bad503ee75452e7b446496d",
+        "34810db97274b677c1af73f48649d8c8ba4c04c6",
+        "0e7f1862977cb059068e91c2463673394489d3db"
+      ]
+    },
+    {
+      "path": "apps/browser-extension/src/content.ts",
+      "blob": "8413a67f1198daea9b94b263263bb8fef6bc5158",
+      "history": [
+        "34810db97274b677c1af73f48649d8c8ba4c04c6",
+        "5bdeea9829072b938d7eb0c72465192e72173e71",
+        "69474a5a0d96a094915b3881eb280fe0efbdc76c"
+      ]
+    },
+    {
+      "path": "apps/browser-extension/src/options.ts",
+      "blob": "b556b08025e410c055aaf23043eaa6a7e3a33802",
+      "history": [
+        "34810db97274b677c1af73f48649d8c8ba4c04c6",
+        "5bdeea9829072b938d7eb0c72465192e72173e71",
+        "69474a5a0d96a094915b3881eb280fe0efbdc76c"
+      ]
+    },
+    {
+      "path": "apps/browser-extension/src/popup.ts",
+      "blob": "def9a2d7b7c778920221ed106746f714c43d1b71",
+      "history": [
+        "5bdeea9829072b938d7eb0c72465192e72173e71",
+        "69474a5a0d96a094915b3881eb280fe0efbdc76c"
+      ]
+    },
+    {
+      "path": "apps/browser-extension/src/ui-styles.ts",
+      "blob": "350e9eada702efdfa622da2e512aad5a78d2f99d",
+      "history": [
+        "5bdeea9829072b938d7eb0c72465192e72173e71"
+      ]
+    },
+    {
+      "path": "apps/browser-extension/src/ui.css",
+      "blob": "2c8248c86a4206dfe1d665a053f9e023dc9eb36b",
+      "history": [
+        "5bdeea9829072b938d7eb0c72465192e72173e71",
+        "69474a5a0d96a094915b3881eb280fe0efbdc76c"
+      ]
+    }
+  ]
+}

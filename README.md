@@ -138,3 +138,5 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full layer contracts and failure 
 ## License
 
 Reusable packages, SDK, examples, documentation and test/build support are **MPL-2.0**. The browser application under `apps/browser-extension/` and its distributed bundle are **GPL-3.0-or-later**. Third-party dependencies retain their original licenses. See [NOTICE](NOTICE), [THIRD_PARTY.md](THIRD_PARTY.md) and [license boundaries](docs/licensing.md).
+
+[Additional AGPL option for selected application files](APPLICATION-LICENSE.md)
