@@ -32,7 +32,7 @@ jobs:
             echo "Stable release blocked: alpha release gates have not been promoted." >&2
             exit 1
           fi
-      - uses: styayur/portfolio-governance/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           directory: release
           inputs: |
@@ -59,7 +59,7 @@ jobs:
         with:
           name: release-bundle
           path: release
-      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           phase: candidate
           directory: release
@@ -86,7 +86,7 @@ jobs:
           path: release
       - working-directory: release
         run: sha256sum -c SHA256SUMS.txt
-      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           phase: preflight
           directory: release
@@ -106,7 +106,7 @@ jobs:
             --notes-file docs/release-notes.md \
             --verify-tag \
             --prerelease
-      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           phase: published
           directory: release
