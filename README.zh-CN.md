@@ -4,6 +4,8 @@
 
 [English](README.md) · [CI](https://github.com/styayur/ogleans/actions) · [路线图](https://github.com/styayur/ogleans/issues/24) · [发布版本](https://github.com/styayur/ogleans/releases)
 
+[v0.1.0 正式版](https://github.com/styayur/ogleans/releases/tag/v0.1.0) 提供的是 Translation Kernel 软件包。要体验下图中的 Ogleans 阅读面板，请使用 **v0.2.0-alpha.5** 预览版和同一版本的校验文件。
+
 ![关闭内置翻译时仍可使用的 Ogleans 浮动收藏面板](docs/assets/collection-disabled.png)
 
 ## 在 Chromium 120+ 安装 v0.2.0-alpha.5
