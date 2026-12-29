@@ -4,6 +4,8 @@ Save passages from articles, revisit them with gestures and translate paragraphs
 
 [简体中文](README.zh-CN.md) · [CI](https://github.com/styayur/ogleans/actions) · [Roadmap](https://github.com/styayur/ogleans/issues/24) · [Releases](https://github.com/styayur/ogleans/releases)
 
+The [v0.1.0 release](https://github.com/styayur/ogleans/releases/tag/v0.1.0) contains Translation Kernel packages. For the Ogleans reading panel shown below, use the **v0.2.0-alpha.5** preview and its matching checksum file.
+
 ![Ogleans floating collection surface while built-in translation is disabled](docs/assets/collection-disabled.png)
 
 ## Install v0.2.0-alpha.5 on Chromium 120+
