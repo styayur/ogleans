@@ -3,8 +3,10 @@
 GHSA-g3hv-75wg-m249 affects minimatch >=7 and <11.0.1. GHSA-cf2h-pxjq-68xw
 affects 11.0.0 through 11.0.6, and GHSA-c859-jr93-m5j4 affects 7.4.0 through
 11.0.7. Later advisories extend the affected v11 range through 11.0.11.
-The TypeScript-ESLint and ESLint consumers resolve minimatch 11.0.12, which
+The TypeScript-ESLint and ESLint consumers resolve minimatch 11.0.30, which
 supports the repository's Node 22/24 runners.
+
+[GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) also affects version 11.0.12. Version 11.0.30 includes the fix released in 11.0.25.
 
 These dependencies classify checked-in source/config paths during linting and
 TypeScript project discovery; they are not imported by product runtime source.
