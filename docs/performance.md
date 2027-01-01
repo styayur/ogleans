@@ -4,13 +4,13 @@ Measured on 2026-11-07 from `docs/benchmark.json` using a single local Windows r
 
 ## DOM scan, render and restore
 
-| Real DOM nodes | Segments |     Scan |   Render | Restore |
-| -------------: | -------: | -------: | -------: | ------: |
-|          1,000 |      200 |  22.7 ms |   2.4 ms |  0.4 ms |
-|         10,000 |    2,000 |  77.4 ms |  17.6 ms |  0.6 ms |
-|         50,000 |   10,000 | 402.7 ms | 104.6 ms |  4.3 ms |
+| Requested nodes | Segments |     Scan |   Render | Restore |
+| --------------: | -------: | -------: | -------: | ------: |
+|           1,000 |      200 |  22.7 ms |   2.4 ms |  0.4 ms |
+|          10,000 |    2,000 |  77.4 ms |  17.6 ms |  0.6 ms |
+|          50,000 |   10,000 | 402.7 ms | 104.6 ms |  4.3 ms |
 
-The measurement uses deterministic local content, not a network provider. The 50,000-node case produced 10,000 semantic segments. Dynamic insertion-to-model callback remained within roughly 85–169 ms including the 80 ms mutation debounce.
+The measurement uses deterministic local content, not a network provider. The three cases counted 1,001, 10,001 and 50,001 DOM nodes. The largest case produced 10,000 semantic segments. Dynamic insertion-to-model callback remained within roughly 85–169 ms including the 80 ms mutation debounce.
 
 ## Scheduler throughput
 

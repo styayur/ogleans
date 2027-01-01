@@ -39,12 +39,12 @@ Ogleans does not inspect another extension's storage, credentials or private run
 
 ## Privacy and security
 
-- Provider API keys and custom headers stay in the trusted extension worker.
+- Only trusted extension contexts can read provider API keys and custom headers. Edit them in Options. The service worker makes provider requests.
 - Content scripts never receive secrets.
 - Translation happens only after an explicit user action.
 - Provider requests reject redirects and omit browser credentials.
 - Translation output is text, never executable markup.
-- Collection data stays in the extension. Source builds use [IndexedDB with legacy recovery](docs/STORAGE.md).
+- Collections stay in [extension IndexedDB](docs/STORAGE.md). Back up from Options before upgrading and protect the exported file as sensitive plaintext.
 - Exports omit provider credentials and custom secret headers.
 - Browser bookmark permission is optional and requested only when enabled.
 - Ogleans does not request persistent all-site host access; provider origins remain optional.
