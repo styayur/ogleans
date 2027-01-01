@@ -28,7 +28,7 @@ After migration, configuration validation still applies. Invalid or unsafe entri
 
 ## Stored collections
 
-Ogleans v0.2.0-alpha.5 stores collections in the `ogleans.collections` IndexedDB database (version 2). When migrating for the first time, it reads the first available key from `chrome.storage.local` in this order:
+Ogleans v0.2.0-alpha.6 stores collections in the `ogleans.collections` IndexedDB database (version 2). When migrating for the first time, it reads the first available key from `chrome.storage.local` in this order:
 
 - `ogleans.collections.v1`
 - `translationKernel.collections`
@@ -49,8 +49,9 @@ Before moving an unpacked installation:
 1. Export configuration without secrets.
 2. Use **Backup JSON** for collections.
 3. Load Ogleans from its new folder.
-4. Re-enter provider secrets.
-5. Import configuration and collections.
+4. In Options, choose **Import configuration** and review the settings. Importing a full configuration replaces the provider entries in the form.
+5. Re-enter provider API keys and custom headers, then click **Save settings**.
+6. Use **Import collection** to restore your collection backup.
 
 There is no claim that an unpacked extension ID can always be preserved across arbitrary path or packaging changes.
 

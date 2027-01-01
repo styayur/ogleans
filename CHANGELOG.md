@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-alpha.6
+
+Clarify how provider credentials are used and excluded from configuration exports in Chromium Options. Update the backup and migration guides, build tooling and release verification. Keep alpha.5 permissions, storage formats and SDK APIs.
+
 ## 0.2.0-alpha.5
 
 Read long generated text fragments from earlier JSON imports. Refuse records outside the framed backup budget before committing them, including oversized translation metadata.
