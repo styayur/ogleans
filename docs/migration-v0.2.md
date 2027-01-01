@@ -28,13 +28,13 @@ After migration, configuration validation still applies. Invalid or unsafe entri
 
 ## Stored collections
 
-v0.1 did not ship a collection UI, but imports may have used provisional keys. Ogleans reads:
+Ogleans v0.2.0-alpha.5 stores collections in the `ogleans.collections` IndexedDB database (version 2). When migrating for the first time, it reads the first available key from `chrome.storage.local` in this order:
 
-- `ogleans.collections.v1` (current)
+- `ogleans.collections.v1`
 - `translationKernel.collections`
 - `tk.collections`
 
-When the current key is absent, a legacy key can be used as the source. Existing legacy keys are not deleted by the read path, which keeps migration recoverable.
+Ogleans reads the migrated records back and verifies them before activating the collection. The old keys remain as snapshots. They do not track later edits. See [Collection storage and recovery](STORAGE.md) for backup formats, size limits and restore options.
 
 ## Translation nodes
 
@@ -56,7 +56,7 @@ There is no claim that an unpacked extension ID can always be preserved across a
 
 ## Rollback
 
-Ogleans stores configuration under the existing `config` key and collection data under a new versioned key. Keep a v0.2 JSON collection backup before rolling back. A v0.1 build does not understand collection records or v2 configuration fields.
+Configuration still uses the `config` key. Keep a backup made with the earlier version before upgrading. Alpha.3 cannot open database version 2. To restore a framed JSON v2 backup, keep a copy of a compatible reader such as alpha.5. A v0.1 build does not understand collection records or v2 configuration fields.
 
 ## Firefox
 
