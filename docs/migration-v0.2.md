@@ -49,8 +49,9 @@ Before moving an unpacked installation:
 1. Export configuration without secrets.
 2. Use **Backup JSON** for collections.
 3. Load Ogleans from its new folder.
-4. Re-enter provider secrets.
-5. Import configuration and collections.
+4. In Options, choose **Import configuration** and review the settings. Importing a full configuration replaces the provider entries in the form.
+5. Re-enter provider API keys and custom headers, then click **Save settings**.
+6. Use **Import collection** to restore your collection backup.
 
 There is no claim that an unpacked extension ID can always be preserved across arbitrary path or packaging changes.
 
