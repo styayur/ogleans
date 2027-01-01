@@ -28,7 +28,7 @@ After migration, configuration validation still applies. Invalid or unsafe entri
 
 ## Stored collections
 
-Ogleans v0.2.0-alpha.5 stores collections in the `ogleans.collections` IndexedDB database (version 2). When migrating for the first time, it reads the first available key from `chrome.storage.local` in this order:
+Ogleans v0.2.0-alpha.6 stores collections in the `ogleans.collections` IndexedDB database (version 2). When migrating for the first time, it reads the first available key from `chrome.storage.local` in this order:
 
 - `ogleans.collections.v1`
 - `translationKernel.collections`

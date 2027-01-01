@@ -4,13 +4,13 @@
 
 [English](README.md) · [CI](https://github.com/styayur/ogleans/actions) · [路线图](https://github.com/styayur/ogleans/issues/24) · [发布版本](https://github.com/styayur/ogleans/releases)
 
-[v0.1.0 正式版](https://github.com/styayur/ogleans/releases/tag/v0.1.0) 提供的是 Translation Kernel 软件包。要体验下图中的 Ogleans 阅读面板，请使用 **v0.2.0-alpha.5** 预览版和同一版本的校验文件。
+[v0.1.0 正式版](https://github.com/styayur/ogleans/releases/tag/v0.1.0) 提供的是 Translation Kernel 软件包。要体验下图中的 Ogleans 阅读面板，请使用 **v0.2.0-alpha.6** 预览版和同一版本的校验文件。
 
 ![关闭内置翻译时仍可使用的 Ogleans 浮动收藏面板](docs/assets/collection-disabled.png)
 
-## 在 Chromium 120+ 安装 v0.2.0-alpha.5
+## 在 Chromium 120+ 安装 v0.2.0-alpha.6
 
-1. 从[预览发布页](https://github.com/styayur/ogleans/releases/tag/v0.2.0-alpha.5)下载 `ogleans-chromium-v0.2.0-alpha.5.zip`，解压前核对 `SHA256SUMS.txt`。
+1. 从[预览发布页](https://github.com/styayur/ogleans/releases/tag/v0.2.0-alpha.6)下载 `ogleans-chromium-v0.2.0-alpha.6.zip`，解压前核对 `SHA256SUMS.txt`。
 2. 解压后打开 `chrome://extensions`。
 3. 开启开发者模式，选择“加载已解压的扩展程序”。
 4. 选择包含 `manifest.json` 的目录。
