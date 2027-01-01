@@ -108,8 +108,9 @@
             <label>Fallback<select id="fallback"></select></label>
           </div>
           <p class="hint">
-            API keys and custom headers stay in the trusted extension worker.
-            Exports redact them.
+            You can edit API keys and custom headers here. The service worker
+            uses them for provider requests. Content scripts and configuration
+            exports never receive them.
           </p>
         </fieldset>
 
@@ -242,7 +243,7 @@
             <option value="translation">Translation</option>
             <option value="providers">Providers</option>
             <option value="gestures">Gestures</option>
-            <option value="collection">Collections settings</option>
+            <option value="collection">Collection settings</option>
             <option value="rules">Site rules</option>
             <option value="actions">URL actions</option>
           </select>
