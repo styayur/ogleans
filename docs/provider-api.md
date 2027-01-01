@@ -44,7 +44,7 @@ Provider policies include `enabled`, `concurrency`, `weight`, language declarati
 
 ## Security
 
-- Provider keys and custom headers live only in the trusted extension worker.
+- Edit provider keys and custom headers in Options. The service worker reads the saved configuration and sends the requests.
 - Content scripts receive public settings without provider secrets.
 - Fetch uses `credentials: 'omit'` and `redirect: 'error'`.
 - Provider response size is bounded.

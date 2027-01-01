@@ -4,14 +4,14 @@ Collections are canonical local passages, not translation history. A translation
 
 ## Storage
 
-- Key: `ogleans.collections.v1`
-- Legacy keys read during migration: `translationKernel.collections`, `tk.collections`
+- Collection items use schema v1. The extension stores them in the `items` store of IndexedDB database `ogleans.collections` (version 2).
+- On first migration, the extension reads the first available local key in this order: `ogleans.collections.v1`, `translationKernel.collections`, `tk.collections`. The old copy does not track later edits.
 - Maximum items: 10,000
 - Maximum text per item: 10,000 characters
 - Maximum note: 5,000 characters
 - Maximum tags: 24, each 64 characters
 - Maximum translations per item: 8
-- Writes are serialized through the collection store
+- The service worker and Options page serialize writes with Web Locks.
 
 ## Item shape
 
@@ -77,9 +77,9 @@ Deleting an item removes the Ogleans record. It does not delete a browser bookma
 
 ## Backup and import
 
-- JSON export includes a schema version, export type, export timestamp and all items.
+- Options creates a framed JSON v2 backup. Keep the file unchanged, including line breaks. See [Storage and recovery](STORAGE.md) for legacy JSON support and file limits.
 - Markdown export is human-readable and not intended as a lossless restore format.
-- JSON import supports `merge` (newer `updatedAt` wins per ID) and `replace`.
+- Merge keeps the newer `updatedAt` per ID. Imported items win ties. Replace overwrites the entire collection after confirmation.
 - Imports are bounded and validated.
 - Exports contain no provider credentials or custom request headers because those fields are not part of collection records.
 

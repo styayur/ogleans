@@ -41,7 +41,7 @@ The service worker is the trusted boundary:
 - instantiates providers and the `MultiProviderScheduler`;
 - enforces global and per-provider concurrency, rate windows, retry, fallback, timeout and cancellation;
 - streams `result`, `failure` and `done` events over a dedicated translation port;
-- validates collection messages and owns local collection writes;
+- validates collection messages and coordinates writes with the trusted Options page through Web Locks;
 - checks optional bookmark permission only when native export is requested.
 
 Provider origins are optional host permissions. Provider requests are HTTPS except loopback HTTP. Redirects are rejected and request credentials are omitted.
@@ -82,11 +82,11 @@ Collections use [extension-origin IndexedDB](docs/STORAGE.md) with the original 
 - tags, note, timestamps and bookmark-export metadata;
 - a W3C Web Annotation-compatible annotation object.
 
-No collection operation requires a translation provider to be configured or online. JSON/Markdown export and import are local-only. Browser bookmarks are an optional export destination; Ogleans never uses them as the canonical record.
+No collection operation requires a translation provider to be configured or online. JSON backup and restore run locally. Markdown export is for reading only. Browser bookmarks are an optional export destination; Ogleans never uses them as the canonical record.
 
 ## Security boundaries
 
-- Full config and secrets are available only to exact extension pages (`popup.html`, `options.html`).
+- The worker accepts requests for full configuration only from `popup.html` and `options.html`.
 - Content messages must come from the extension ID, a top frame and an HTTP(S) page.
 - Translation ports accept bounded segments and never return credentials.
 - Storage is restricted to trusted extension contexts.

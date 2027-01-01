@@ -2,6 +2,10 @@
 
 ## Release identity
 
+The [alpha.5 preview](https://github.com/styayur/ogleans/releases/tag/v0.2.0-alpha.5) uses MV3 manifest version `0.2.0.5` and version name `0.2.0-alpha.5`. See [collection storage and recovery](STORAGE.md) for changes since alpha.2. The earlier measurements below apply to the versions stated.
+
+### Historical alpha.2 build
+
 - Version: `v0.2.0-alpha.2`
 - MV3 manifest version: `0.2.0.2`
 - Manifest `version_name`: `0.2.0-alpha.2`
